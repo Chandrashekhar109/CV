@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOX — Autonomous LiDAR Inspection Drone</title>
+  <meta name="description" content="NOX Aerial — autonomous LiDAR inspection systems. Millimeter precision for the infrastructure that can't fail." />
+
+  <!-- Clash Display + Satoshi are self-hosted: the @font-face rules live at the
+       top of css/style.css and load .woff2 from the WordPress media library.
+       No Fontshare <link> is needed. -->
+  <link rel="preload" href="assets/fonts/satoshi-300.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/satoshi-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/satoshi-500.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css?v=28" />
+
+  <!-- Three.js (module) — needs to run from a local/remote server, not file:// -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+
+  <!-- reusable NOX logo (fill inherits currentColor so it adapts to light/dark) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="nox-logo" viewBox="0 0 837 302"><path fill="currentColor" d="M332.483 95.5819C389.227 94.6468 436.047 139.731 437.239 196.447C438.439 253.163 393.553 300.178 336.82 301.631C279.725 303.091 232.324 257.866 231.122 200.784C229.921 143.701 275.377 96.5231 332.483 95.5819ZM437.599 108.176C457.511 107.485 481.489 107.909 501.572 108.137L553.667 164.796C570.779 145.751 588.618 127.271 605.688 108.141C629.405 107.959 653.13 108.01 676.854 108.295L594.111 199.093C616.252 222.121 637.258 246.854 659.244 270.09C664.845 276.003 671.083 282.676 676.218 288.93C674.577 290.066 670.601 289.702 668.209 289.736L605.729 289.765L553.667 232.864C536.049 251.547 518.733 270.508 501.711 289.737L430.006 289.714C438.186 279.588 452.253 265.181 461.43 255.183C478.509 236.371 495.751 217.712 513.165 199.211C486.354 169.395 456.776 138.785 430.732 109.074C432.063 108.008 435.476 108.275 437.599 108.176ZM116.41 99.8886C138.423 96.3932 165.677 105.136 181.3 121.19C209.901 150.582 207.458 190.681 207.442 228.574L207.375 289.691L156.448 289.708C155.691 268.656 156.748 246.151 156.359 225.02C156.168 214.587 156.974 202.383 155.379 192.141C154.38 185.478 152.156 179.058 148.82 173.205C133.81 147.269 102.86 146.228 79.1113 160.532C48.871 182.258 50.6001 211.793 50.6973 244.727L50.748 289.649L0.00292969 289.691L0 108.116C17.0172 107.918 34.0354 107.938 51.0518 108.176C51.0232 115.862 51.0698 123.55 51.1914 131.234C71.4431 112.506 88.7708 103.311 116.41 99.8886ZM388.148 189.064C382.833 159.464 354.565 139.743 324.939 144.968C295.187 150.215 275.356 178.622 280.694 208.348C286.032 238.073 314.509 257.812 344.229 252.387C373.823 246.985 393.463 218.664 388.148 189.064ZM740.371 116.084C758.65 114.363 758.413 123.58 757.344 139.116C756.617 149.74 758.511 165.344 750.421 172.863C731.325 178.515 734.746 151.128 733.872 140.193C733.439 134.771 733.709 128.695 734.175 123.291C734.477 119.835 737.791 117.891 740.371 116.084ZM740.91 72.7167C748.503 70.0994 756.789 74.0883 759.483 81.6571C762.177 89.2267 758.275 97.5516 750.724 100.318C743.074 103.124 734.608 99.15 731.873 91.4755C729.146 83.7998 733.203 75.3708 740.91 72.7167ZM783.478 75.328C795.438 74.6531 806.966 76.0559 818.648 76.1669C833.646 76.3107 845.361 88.441 827.204 96.1347C820.624 96.8072 813.358 97.3393 806.77 97.6103C796.181 98.0461 773.583 102.148 776.366 84.4589C777.158 79.4364 779.559 77.8001 783.478 75.328ZM689.215 75.4491C696.856 75.0239 705.739 73.544 711.993 78.8954C716.932 82.9892 717.275 90.1245 712.344 94.4042C705.478 100.36 691.403 97.8965 682.7 97.3603C676.863 97.1807 646.566 97.9745 658.265 80.7069C661.751 75.5629 681.81 75.8033 689.215 75.4491ZM742.894 0.00771655C758.813 -0.379946 756.103 13.9154 757.034 25.6269C757.687 33.8322 757.834 43.3874 756.675 51.4394C756.25 54.3806 750.846 56.8745 748.462 58.0204C727.913 58.8006 734.419 38.1363 734.256 24.6073C734.15 15.4488 734.624 5.07183 742.894 0.00771655Z"/></symbol></svg>
+
+  <!-- ================= PRELOADER ================= -->
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <div class="preloader__inner">
+      <div class="preloader__brand">NOX</div>
+      <div class="preloader__bar"><span id="preloadFill"></span></div>
+      <div class="preloader__pct"><span id="preloadPct">0</span><em>%</em></div>
+    </div>
+  </div>
+
+  <!-- ================= HEADER ================= -->
+  <header class="masthead" id="masthead">
+    <a class="masthead__logo" href="#hero" aria-label="NOX home">
+      <span class="dot"></span><svg class="logo-svg" aria-hidden="true"><use href="#nox-logo"/></svg>
+    </a>
+    <nav class="masthead__nav" aria-label="Primary">
+      <a href="#scan">Capability</a>
+      <a href="#solutions">Solutions</a>
+      <a href="#inside">Anatomy</a>
+      <a href="#specs">Specs</a>
+      <a href="#field">Field</a>
+    </nav>
+    <div class="masthead__right">
+      <span class="masthead__clock" id="heroClock">GMT · --:--</span>
+      <a class="masthead__cta" href="#deploy">Request demo</a>
+      <button class="masthead__menu" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false">
+        <span class="masthead__bars"><i></i><i></i></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= MOBILE NAV OVERLAY ================= -->
+  <div class="navmenu" id="navMenu" aria-hidden="true">
+    <button class="navmenu__close" id="menuClose" type="button" aria-label="Close menu">Close ✕</button>
+    <nav class="navmenu__links" aria-label="Mobile">
+      <a href="#scan">Capability</a>
+      <a href="#solutions">Solutions</a>
+      <a href="#inside">Anatomy</a>
+      <a href="#specs">Specifications</a>
+      <a href="#field">Field</a>
+      <a href="#deploy" class="navmenu__cta">Request a demo →</a>
+    </nav>
+    <div class="navmenu__foot">
+      <span>NOX — LiDAR Inspection Systems</span>
+      <span>N 47.3769 · E 08.5417</span>
+    </div>
+  </div>
+
+  <main>
+    <!-- ================= 01 · HERO ================= -->
+    <section class="hero" id="hero">
+      <!-- soft contact shadow under the drone -->
+      <div class="hero__glow" aria-hidden="true"></div>
+
+      <!-- giant brand mark (real logo, faint) behind the drone -->
+      <div class="hero__brand" id="heroBrand" aria-hidden="true"><svg class="hero__brandmark" viewBox="0 0 837 302"><use href="#nox-logo"/></svg></div>
+
+      <!-- 3D stage (pinned overlay) -->
+      <div class="hero__stage" id="stage" aria-hidden="true">
+        <canvas id="scene"></canvas>
+      </div>
+
+      <!-- bottom: headline left · scroll-down right -->
+      <div class="hero__base">
+        <div class="hero__lead">
+          <h1 class="hero__headline" data-reveal>
+            <span class="bright">Find the fault before it fails.</span>
+            <span class="muted">Autonomous LiDAR inspection for bridges, turbines and power grids — millimetre-accurate, from a single flight.</span>
+          </h1>
+        </div>
+        <a class="scrolldown" href="#reveal">
+          Scroll Down
+          <span class="scrolldown__line"><span></span></span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ============ 01 · WALKTHROUGH — drone is rotated BY SCROLL through features ==
+         The pinned 3D stage floats over these panels. As you scroll, main.js drives the
+         drone through keyframed poses (front → payload → airframe → rear → rest) while
+         each feature callout fades in. No hover-rotate — motion is scroll-driven. ===== -->
+    <section class="walk" id="reveal" data-walk>
+      <!-- F.01 — drone tilts to present the underside payload (drone travels right) -->
+      <div class="walk__panel walk__panel--left" data-panel="0">
+        <div class="feat">
+          <p class="feat__idx"><span class="brk">[</span> F.01 — Payload <span class="brk">]</span></p>
+          <h3 class="feat__title">A survey-grade LiDAR core, slung low.</h3>
+          <p class="feat__desc">The Halo-L sensor sits on a 3-axis gimbal beneath the airframe — 240,000 points per second, five returns per pulse.</p>
+          <div class="feat__leader" aria-hidden="true"></div>
+        </div>
+      </div>
+      <!-- F.02 — drone yaws to show the arms (drone travels left) -->
+      <div class="walk__panel walk__panel--right" data-panel="1">
+        <div class="feat">
+          <p class="feat__idx"><span class="brk">[</span> F.02 — Airframe <span class="brk">]</span></p>
+          <h3 class="feat__title">Folding carbon arms, ready in seconds.</h3>
+          <p class="feat__desc">Four brushless rotors on carbon-fibre arms fold to a 480 mm frame — survey-grade capture that ships as carry-on.</p>
+          <div class="feat__leader" aria-hidden="true"></div>
+        </div>
+      </div>
+      <!-- F.03 — drone shows rear three-quarter (drone travels right) -->
+      <div class="walk__panel walk__panel--left" data-panel="2">
+        <div class="feat">
+          <p class="feat__idx"><span class="brk">[</span> F.03 — Link <span class="brk">]</span></p>
+          <h3 class="feat__title">Streams home from 20 km out.</h3>
+          <p class="feat__desc">An encrypted O4-class link holds a 1080p feed to the ground station and georeferences the point cloud mid-flight.</p>
+          <div class="feat__leader" aria-hidden="true"></div>
+        </div>
+      </div>
+      <!-- FINAL — the drone parks; a compact CTA closes the walkthrough -->
+      <div class="walk__panel walk__panel--left walk__panel--final" data-panel="3">
+        <div class="feat">
+          <p class="feat__idx"><span class="brk">[</span> 01 — Autonomous Flight <span class="brk">]</span></p>
+          <h3 class="feat__title">Ready when you are.</h3>
+          <div class="hero__cta">
+            <a class="btn btn--primary" href="#deploy">Request a demo
+              <svg width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true"><path d="M3 7.5h9M8 3.5l4 4-4 4" stroke="currentColor" stroke-width="1.2"/></svg>
+            </a>
+            <a class="btn btn--ghost" href="#scan">Watch it scan</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 02 · STATEMENT — drone fades out, text takes over ===== -->
+    <section class="statement" id="statement">
+      <div class="statement__wrap">
+        <div class="statement__main">
+          <h2 class="statement__line" data-scrub>A crack you'd miss from the ground is unmissable at 240,000 points a second.</h2>
+        </div>
+        <div class="statement__facts">
+          <p class="statement__meta">It flies the line itself and lands with a georeferenced point cloud of every surface it passed — the exact geometry your engineers need. No crew at height. No scaffolding.</p>
+          <ul class="statement__stats">
+            <li><b>5</b><span>Returns / Pulse</span></li>
+            <li><b>±2 cm</b><span>Detection Accuracy</span></li>
+            <li><b>450 m</b><span>Max Range</span></li>
+            <li><b>240K</b><span>Points / Second</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 03 · PAYLOAD / SENSOR CORE ============================= -->
+    <section class="gear" id="gear">
+      <div class="gear__inner">
+        <div class="gear__head">
+          <h2 class="gear__title"><span>Payload</span></h2>
+          <span class="gear__num"><span class="brk">[</span> 03 <span class="brk">]</span></span>
+        </div>
+        <div class="gear__body">
+          <p class="gear__cat">Sensor Core</p>
+          <p class="gear__lead" data-scrub>Built around the Halo-L survey-grade LiDAR core — frame-based point-cloud acquisition with five simultaneous returns per pulse, so dense canopy, lattice steel and hairline cracks resolve in a single pass.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ WHITE · SHOWCASE — big product image on light (DJI-style) === -->
+    <section class="showcase sec--light" id="showcase">
+      <div class="showcase__inner">
+        <p class="eyebrow showcase__eyebrow"><span class="brk">[</span> The Aircraft <span class="brk">]</span></p>
+        <h2 class="showcase__title">Fits a case. Maps a bridge.</h2>
+        <p class="showcase__sub">Survey LiDAR core, folding carbon airframe, encrypted downlink — the whole system packs into a single hard case one operator carries to site.</p>
+        <div class="showcase__media imgslot imgslot--filled" style="background-image:url(assets/img/product.webp)"></div>
+      </div>
+    </section>
+
+    <!-- ================= 04 · SCAN — 360° full-hemisphere ====================== -->
+    <section class="scan" id="scan">
+      <div class="scan__ghost" aria-hidden="true"><span>360°</span></div>
+      <div class="scan__inner">
+        <div class="scan__stage">
+          <canvas id="cloud" aria-hidden="true"></canvas>
+          <div class="scan__ring">[ POINT CLOUD · LIVE ]</div>
+        </div>
+        <div class="scan__copy">
+          <p class="eyebrow"><span class="brk">[</span> 04 — Capability <span class="brk">]</span></p>
+          <h2 class="scan__title">One pass.<br>Every angle.</h2>
+          <p class="scan__body">Terrain, steel and vegetation captured as one full-hemisphere point cloud — the whole asset, from a single flight line, at 240,000 points a second.</p>
+          <div class="scan__tabs">
+            <input type="radio" name="scan" id="scan-a" checked>
+            <input type="radio" name="scan" id="scan-b">
+            <input type="radio" name="scan" id="scan-c">
+            <div class="scan__labels">
+              <label class="scan__tab" for="scan-a">Scan</label>
+              <label class="scan__tab" for="scan-b">Link</label>
+              <label class="scan__tab" for="scan-c">Frame</label>
+            </div>
+            <div class="scan__panels">
+              <p class="scan__spec" data-k="a">Full-hemisphere LiDAR at 240,000 pts·s⁻¹ with five returns per pulse — foliage, steel and terrain in one dome of geometry.</p>
+              <p class="scan__spec" data-k="b">Georeferenced in flight over an encrypted O4-class link, so the point cloud lands ready to process the moment NOX touches down.</p>
+              <p class="scan__spec" data-k="c">Folds to a 480 mm frame that fits a single hard case — survey-grade capture that ships as carry-on.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 05 · SOLUTIONS — tabbed verticals ===================== -->
+    <section class="sol" id="solutions">
+      <div class="sol__inner">
+        <div class="sol__head">
+          <h2 class="sol__title">Solutions</h2>
+          <span class="sol__num"><span class="brk">[</span> 05 <span class="brk">]</span></span>
+        </div>
+        <input type="radio" name="sol" id="sol-1" checked>
+        <input type="radio" name="sol" id="sol-2">
+        <input type="radio" name="sol" id="sol-3">
+        <input type="radio" name="sol" id="sol-4">
+        <div class="sol__grid">
+          <div class="sol__tabs">
+            <label class="sol__tab" for="sol-1"><span class="i">01</span> Energy</label>
+            <label class="sol__tab" for="sol-2"><span class="i">02</span> Infrastructure</label>
+            <label class="sol__tab" for="sol-3"><span class="i">03</span> Industry</label>
+            <label class="sol__tab" for="sol-4"><span class="i">04</span> Geospatial</label>
+          </div>
+          <div class="sol__view">
+            <div class="sol__panel" data-k="1">
+              <p class="i">Energy</p>
+              <p class="sol__desc">Grids and wind farms sprawl across terrain no ground crew can cover. NOX flies it in hours, not weeks — and never sends a climber up a turbine.</p>
+              <div class="sol__tags"><span>Wind turbines</span><span>Solar farms</span><span>Power lines</span><span>Substations</span></div>
+            </div>
+            <div class="sol__panel" data-k="2">
+              <p class="i">Infrastructure</p>
+              <p class="sol__desc">Bridges, dams and tunnels hide movement where crews can't safely reach. NOX resolves millimetre drift across a full span in one pass.</p>
+              <div class="sol__tags"><span>Bridges</span><span>Dams</span><span>Rail</span><span>Tunnels</span></div>
+            </div>
+            <div class="sol__panel" data-k="3">
+              <p class="i">Industry</p>
+              <p class="sol__desc">Inspect live plant from the air — refineries, flare stacks, tank farms — with no shutdown, no scaffolding and no confined-space entry.</p>
+              <div class="sol__tags"><span>Refineries</span><span>Flare stacks</span><span>Tank farms</span><span>Pipelines</span></div>
+            </div>
+            <div class="sol__panel" data-k="4">
+              <p class="i">Geospatial</p>
+              <p class="sol__desc">Quarries, coastlines and worksites change by the day. Every overflight becomes a georeferenced surface model — volumes, contours and change, measured.</p>
+              <div class="sol__tags"><span>Topography</span><span>Volumetrics</span><span>Coastal</span><span>Earthworks</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ WHITE · IMAGING — image + copy feature block =============== -->
+    <section class="split sec--light" id="imaging">
+      <div class="split__inner">
+        <div class="split__media imgslot imgslot--filled" style="background-image:url(assets/img/sensor.webp)"></div>
+        <div class="split__copy">
+          <p class="eyebrow split__eyebrow"><span class="brk">[</span> Imaging <span class="brk">]</span></p>
+          <h2 class="split__title">A survey sensor, on a stabilised gimbal.</h2>
+          <p class="split__desc">Five returns per pulse, stabilised on a 3-axis gimbal — hairline cracks and dense canopy resolve sharp, in a single pass.</p>
+          <div class="split__stats">
+            <div class="split__stat"><b>±2 cm</b><span>Accuracy</span></div>
+            <div class="split__stat"><b>5</b><span>Returns / pulse</span></div>
+            <div class="split__stat"><b>450 m</b><span>Range</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 06 · FAULT ZONE — detection =========================== -->
+    <section class="fault" id="fault">
+      <canvas class="fault__canvas" id="faultCloud" aria-hidden="true"></canvas>
+      <div class="fault__vignette" aria-hidden="true"></div>
+      <div class="fault__corner" aria-hidden="true">
+        <span>[ NOX ]</span>
+        <span>[ D:02 · M:CIF ]</span>
+      </div>
+      <div class="fault__hud">
+        <p class="fault__index">01 — Structural Fault Zone</p>
+        <h2 class="fault__caption" data-scrub>Surface deformation detected across a 42 m² sector.</h2>
+        <div class="fault__meta">
+          <span>CONFIDENCE 87%</span>
+          <span class="fault__risk"><i class="d"></i> RISK LEVEL: <b>MODERATE</b></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 07 · PIPELINE — white "how it works" ================== -->
+    <section class="pipe sec--light" id="pipeline">
+      <div class="pipe__inner">
+        <div class="pipe__head">
+          <h2 class="pipe__title">Raw flight data to georeferenced deliverable in under 20 minutes.</h2>
+          <span class="pipe__num"><span class="brk">[</span> 07 — Platform <span class="brk">]</span></span>
+        </div>
+        <div class="pipe__steps">
+          <div class="pipe__step">
+            <span class="pipe__k">01</span>
+            <div class="pipe__st">Ingest</div>
+            <p>Flight logs and raw returns import automatically the moment NOX lands.</p>
+          </div>
+          <div class="pipe__step">
+            <span class="pipe__k">02</span>
+            <div class="pipe__st">Register</div>
+            <p>RTK/PPK positions fuse into one georeferenced point cloud, ±2 cm.</p>
+          </div>
+          <div class="pipe__step">
+            <span class="pipe__k">03</span>
+            <div class="pipe__st">Classify</div>
+            <p>Ground, structure and vegetation separate; anomalies get flagged.</p>
+          </div>
+          <div class="pipe__step">
+            <span class="pipe__k">04</span>
+            <div class="pipe__st">Report</div>
+            <p>A quality report and LAS/LAZ/E57 deliverable export, ready to hand off.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 08 · AIRFRAME — flight performance ==================== -->
+    <section class="airframe" id="airframe">
+      <div class="airframe__inner">
+        <div class="airframe__head">
+          <h2 class="airframe__title">Long in the air. Steady in the wind.</h2>
+          <span class="airframe__num"><span class="brk">[</span> 08 <span class="brk">]</span></span>
+        </div>
+        <div class="airframe__specs">
+          <div class="airframe__cell">
+            <div class="airframe__val">42<em>min</em></div>
+            <p>A single-charge inspection window over the asset.</p>
+            <div class="airframe__k">Endurance</div>
+          </div>
+          <div class="airframe__cell">
+            <div class="airframe__val">12<em>m·s⁻¹</em></div>
+            <p>Holds a survey line steady through gusting wind.</p>
+            <div class="airframe__k">Wind Resistance</div>
+          </div>
+          <div class="airframe__cell">
+            <div class="airframe__val">20<em>km</em></div>
+            <p>Encrypted HD downlink to the ground station.</p>
+            <div class="airframe__k">O4 Link Range</div>
+          </div>
+          <div class="airframe__cell">
+            <div class="airframe__val">360<em>°</em></div>
+            <p>Omnidirectional obstacle sensing, day or night.</p>
+            <div class="airframe__k">Awareness</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ INSIDE — scroll-driven exploded drone (reveals internals) === -->
+    <section class="inside" id="inside">
+      <div class="inside__sticky">
+        <div class="inside__glow" aria-hidden="true"></div>
+        <canvas class="inside__canvas" id="insideCanvas" aria-hidden="true"></canvas>
+        <div class="inside__copy">
+          <p class="eyebrow"><span class="brk">[</span> Anatomy <span class="brk">]</span></p>
+          <h2 class="inside__title">Built to be opened up.</h2>
+          <p class="inside__desc">Shell, power core, motors, sensor — NOX comes apart in layers, so a field swap takes minutes, not a trip back to base.</p>
+        </div>
+        <div class="inside__legend">
+          <div class="inside__item" data-step="0"><span class="k">01</span><span class="n">Composite shell</span></div>
+          <div class="inside__item" data-step="1"><span class="k">02</span><span class="n">Power core</span></div>
+          <div class="inside__item" data-step="2"><span class="k">03</span><span class="n">Brushless motors</span></div>
+          <div class="inside__item" data-step="3"><span class="k">04</span><span class="n">Halo-L sensor</span></div>
+        </div>
+        <p class="inside__hint">↓ scroll to disassemble</p>
+      </div>
+    </section>
+
+    <!-- ================= 09 · FIELD — inspection gallery ======================= -->
+    <!-- Procedural placeholders. To use real imagery, add
+         style="background-image:url(assets/field/<name>.jpg)" to a .field__tile and
+         delete its <span class="field__ph"> watermark. Suggested sources: IMG-7a…e. -->
+    <section class="field" id="field">
+      <div class="field__inner">
+        <div class="field__head">
+          <div>
+            <h2 class="field__title">From the field</h2>
+            <p class="field__lead">Captures pulled straight from NOX inspection flights — point cloud, RGB and thermal.</p>
+          </div>
+          <span class="field__num"><span class="brk">[</span> 09 <span class="brk">]</span></span>
+        </div>
+        <div class="field__grid">
+          <div class="field__tile field__tile--filled" style="background-image:url(assets/img/field-wind.webp)"><span class="field__i">01</span><span class="field__chip">Point Cloud</span><span class="field__cap">N 47.37 · WIND ARRAY</span></div>
+          <div class="field__tile field__tile--filled" style="background-image:url(assets/img/field-bridge.webp)"><span class="field__i">02</span><span class="field__chip">RGB</span><span class="field__cap">BRIDGE DECK · SPAN 04</span></div>
+          <div class="field__tile field__tile--filled" style="background-image:url(assets/img/field-refinery.webp)"><span class="field__i">03</span><span class="field__chip">Thermal</span><span class="field__cap">REFINERY · STACK 02</span></div>
+          <div class="field__tile field__tile--filled" style="background-image:url(assets/img/field-terrain.webp)"><span class="field__i">04</span><span class="field__chip">DSM</span><span class="field__cap">TERRAIN · Q-14</span></div>
+          <div class="field__tile field__tile--filled" style="background-image:url(assets/img/field-substation.webp)"><span class="field__i">05</span><span class="field__chip">Point Cloud</span><span class="field__cap">SUBSTATION · BAY 3</span></div>
+          <div class="field__tile field__tile--filled" style="background-image:url(assets/img/field-solar.webp)"><span class="field__i">06</span><span class="field__chip">RGB</span><span class="field__cap">SOLAR FARM · ROW 22</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 10 · SPECIFICATIONS (white) ========================== -->
+    <section class="specs sec--light" id="specs">
+      <div class="specs__inner">
+        <div class="specs__head">
+          <h2 class="specs__title">Specifications</h2>
+          <span class="specs__num"><span class="brk">[</span> 10 <span class="brk">]</span></span>
+        </div>
+        <div class="specs__grid">
+          <div class="specs__group">
+            <h3>Payload — Halo-L</h3>
+            <dl class="specs__row"><dt>Acquisition rate</dt><dd>240,000 pts·s⁻¹</dd></dl>
+            <dl class="specs__row"><dt>Returns per pulse</dt><dd>5</dd></dl>
+            <dl class="specs__row"><dt>Detection accuracy</dt><dd>±2 cm</dd></dl>
+            <dl class="specs__row"><dt>Max range</dt><dd>450 m</dd></dl>
+            <dl class="specs__row"><dt>Field of view</dt><dd>360° × 90°</dd></dl>
+          </div>
+          <div class="specs__group">
+            <h3>Airframe</h3>
+            <dl class="specs__row"><dt>Endurance</dt><dd>42 min</dd></dl>
+            <dl class="specs__row"><dt>Wind resistance</dt><dd>12 m·s⁻¹</dd></dl>
+            <dl class="specs__row"><dt>Folded frame</dt><dd>480 mm</dd></dl>
+            <dl class="specs__row"><dt>Takeoff weight</dt><dd>3.4 kg</dd></dl>
+            <dl class="specs__row"><dt>Obstacle sensing</dt><dd>Omnidirectional</dd></dl>
+          </div>
+          <div class="specs__group">
+            <h3>Transmission</h3>
+            <dl class="specs__row"><dt>System</dt><dd>O4-class</dd></dl>
+            <dl class="specs__row"><dt>Range</dt><dd>20 km</dd></dl>
+            <dl class="specs__row"><dt>Live feed</dt><dd>1080p / 60fps</dd></dl>
+            <dl class="specs__row"><dt>Link</dt><dd>AES-256 encrypted</dd></dl>
+          </div>
+          <div class="specs__group">
+            <h3>Software</h3>
+            <dl class="specs__row"><dt>Pipeline</dt><dd>Ingest → Report</dd></dl>
+            <dl class="specs__row"><dt>Deliverable</dt><dd>&lt; 20 min</dd></dl>
+            <dl class="specs__row"><dt>Output</dt><dd>LAS / LAZ / E57</dd></dl>
+            <dl class="specs__row"><dt>Georeferencing</dt><dd>RTK / PPK</dd></dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 11 · DEPLOY — closing CTA ============================= -->
+    <section class="deploy" id="deploy">
+      <div class="deploy__glow" aria-hidden="true"></div>
+      <div class="deploy__inner">
+        <p class="eyebrow deploy__eyebrow"><span class="brk">[</span> 11 — Deploy <span class="brk">]</span></p>
+        <h2 class="deploy__title">Put NOX over your assets.</h2>
+        <p class="deploy__sub">Book a pilot flight over one of your sites. We fly it, process it, and hand back the deliverable — end to end.</p>
+        <div class="hero__cta deploy__cta">
+          <a class="btn btn--primary" href="#">Request a deployment
+            <svg width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true"><path d="M3 7.5h9M8 3.5l4 4-4 4" stroke="currentColor" stroke-width="1.2"/></svg>
+          </a>
+          <a class="btn btn--ghost" href="#">Download spec sheet</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER ================================================= -->
+  <footer class="foot" id="footer">
+    <div class="foot__inner">
+      <div class="foot__top">
+        <div class="foot__brand">
+          <span class="foot__logo"><span class="dot"></span><svg class="logo-svg logo-svg--foot" aria-hidden="true"><use href="#nox-logo"/></svg></span>
+          <p class="foot__note">Autonomous LiDAR inspection — millimetre-accurate maps of the infrastructure that can't fail.</p>
+        </div>
+        <div class="foot__col">
+          <h4>System</h4>
+          <ul>
+            <li><a href="#scan">Capability</a></li>
+            <li><a href="#gear">Payload</a></li>
+            <li><a href="#specs">Specifications</a></li>
+            <li><a href="#airframe">Airframe</a></li>
+          </ul>
+        </div>
+        <div class="foot__col">
+          <h4>Solutions</h4>
+          <ul>
+            <li><a href="#solutions">Energy</a></li>
+            <li><a href="#solutions">Infrastructure</a></li>
+            <li><a href="#solutions">Industry</a></li>
+            <li><a href="#solutions">Geospatial</a></li>
+          </ul>
+        </div>
+        <div class="foot__col">
+          <h4>Contact</h4>
+          <ul>
+            <li><a href="#deploy">Request a demo</a></li>
+            <li><a href="#">Field reports</a></li>
+            <li><a href="#">Careers</a></li>
+            <li><a href="#">Press</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="foot__bottom">
+        <p class="foot__legal">NOX is a non-commercial concept demo. All branding, copy, palette and interactions are original; imagery of the aircraft is illustrative.</p>
+        <div class="foot__stack">
+          <span>Three.js</span><span>WebGL</span><span>Canvas 2D</span><span>Space Grotesk</span>
+        </div>
+        <span>© NOX 2026</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="js/main.js?v=28"></script>
+</body>
+</html>
+

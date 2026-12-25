@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chandrashekhar Chaudhari</title>
+<meta name="claude:search" content="A one-page developer portfolio for an AI engineer, with a scanned invoice turning into JSON as the hero picture. Sections cover about, grouped skills, four featured project cards with tech badges, an experience timeline drawn as bars, and a contact footer. Clean white design with a highlighter-yellow accent, like a personal résumé website.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#ffffff,#161719);
+  --surface:light-dark(#f3f4f2,#1f2023);
+  --ink:light-dark(#17191c,#ecedee);
+  --muted:light-dark(#5a5f67,#a0a4ab);
+  --rule:light-dark(#e3e5e2,#2e3034);
+  --pen:light-dark(#2347c5,#8fa8ff);
+  --marker:light-dark(#fff066,#5c5214);
+  --code-bg:light-dark(#17191c,#0d0e0f);
+  --code-ink:#eef0f2;
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--s8:72px;
+  --r:6px;
+  --max:1180px;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Schibsted Grotesk",ui-sans-serif,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+a{color:var(--pen);text-underline-offset:.2em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--pen);outline-offset:3px;border-radius:2px}
+::selection{background:var(--marker);color:var(--ink)}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0}
+ul,ol{padding:0;list-style:none}
+img{max-width:100%}
+
+.wrap{max-width:var(--max);margin-inline:auto;padding-inline:max(5vw,16px)}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:var(--bg);padding:8px 14px;z-index:20}
+.skip:focus{left:16px}
+
+/* Sticky nav */
+header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--rule)}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 24px;min-height:60px;padding-block:8px}
+.brand{font-weight:700;color:var(--ink);text-decoration:none}
+nav ul{display:flex;flex-wrap:wrap;gap:2px 4px}
+nav a{display:inline-flex;align-items:center;min-height:44px;padding-inline:10px;color:var(--muted);text-decoration:none;font-size:15px}
+nav a:hover,nav a[aria-current]{color:var(--ink)}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:var(--r);font-weight:600;font-size:16px;text-decoration:none;border:1.5px solid var(--ink)}
+.btn.solid{background:var(--ink);color:var(--bg)}
+.btn.solid:hover{background:color-mix(in srgb,var(--ink) 84%,var(--bg))}
+.btn.line{color:var(--ink)}
+.btn.line:hover{background:var(--surface)}
+
+/* Hero */
+.hero{display:grid;gap:var(--s7);align-items:center;padding-block:clamp(40px,7vw,96px)}
+@media (min-width:880px){.hero{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+.hero h1{font-size:clamp(40px,6vw,64px);line-height:1.02;letter-spacing:-.025em;font-weight:800}
+.role{margin-top:var(--s3);font-size:20px;color:var(--muted);font-weight:500}
+.value{margin-top:var(--s5);font-size:clamp(20px,2.2vw,23px);line-height:1.4;max-width:30em}
+.ctas{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s6)}
+.meta{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:var(--s5);font-size:15px;color:var(--muted)}
+
+.demo{display:grid;gap:var(--s4)}
+.doc{max-width:400px;transform:rotate(-.8deg);background:var(--surface);border:1px solid var(--rule);padding:22px 24px;font-size:15px;line-height:1.7;box-shadow:0 18px 30px -24px rgb(0 0 0/.35)}
+.doc b{display:block;font-size:16px;letter-spacing:.02em}
+.doc .row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.doc .items{margin-top:10px;padding-top:10px;border-top:1px dashed var(--muted);color:var(--muted)}
+.doc .total{margin-top:10px;text-align:right;font-weight:700}
+.f{white-space:nowrap;padding:0 3px;background:linear-gradient(var(--marker),var(--marker)) no-repeat 0 0/0% 100%;animation:swipe .45s ease-out forwards;animation-delay:calc(.5s + var(--i)*.45s)}
+pre{overflow-x:auto;margin:0;background:var(--code-bg);color:var(--code-ink);border-radius:var(--r);padding:20px 22px;font:14px/1.7 "JetBrains Mono",ui-monospace,monospace}
+@media (min-width:560px){pre{margin-left:48px;margin-top:-12px}}
+.j{opacity:0;animation:show .3s ease-out forwards;animation-delay:calc(.75s + var(--i)*.45s)}
+.ok{color:#a6e3a1}
+.cap{font-size:14px;color:var(--muted);max-width:34em}
+@keyframes swipe{to{background-size:100% 100%}}
+@keyframes show{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.f{animation:none;background-size:100% 100%}.j{animation:none;opacity:1}}
+
+/* Sections */
+section.band{border-top:1px solid var(--rule);padding-block:clamp(48px,7vw,88px)}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;margin-bottom:var(--s6)}
+h2{font-size:clamp(30px,3.6vw,40px);line-height:1.05;letter-spacing:-.02em;font-weight:800}
+.head p{color:var(--muted);max-width:36em}
+h3{font-size:20px;line-height:1.25;letter-spacing:-.01em;font-weight:700}
+
+/* About */
+.about{display:grid;gap:var(--s6)}
+@media (min-width:880px){.about{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:var(--s8)}}
+.about p+p{margin-top:var(--s4)}
+.about .lead{font-size:20px;line-height:1.45}
+.facts{display:grid;gap:var(--s4);align-content:start}
+.facts div{border-top:1px solid var(--rule);padding-top:var(--s3)}
+.facts dt{font-size:14px;color:var(--muted)}
+.facts dd{font-weight:500}
+.facts .big{font-size:40px;font-weight:800;line-height:1;letter-spacing:-.02em}
+
+/* Skills */
+.skills{display:grid;gap:var(--s6) var(--s6);grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.skills li{border-top:2px solid var(--ink);padding-top:var(--s3)}
+.skills p{margin-top:var(--s2);color:var(--muted);font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:var(--s3)}
+.tags li,.skills .tags li{border:0;padding:3px 9px;font-size:14px;background:var(--surface);border-radius:4px;line-height:1.5}
+
+/* Projects */
+.projects{display:grid;gap:var(--s7) var(--s6)}
+@media (min-width:760px){.projects{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.shot{position:relative;aspect-ratio:16/10;border-radius:var(--r);overflow:hidden;display:flex;align-items:flex-end;padding:16px;color:#17191c}
+.shot span{background:rgb(255 255 255/.88);padding:4px 10px;border-radius:4px;font-size:14px;font-weight:500}
+.shot i{position:absolute;inset:0;display:block}
+.p-rag{background:linear-gradient(160deg,#dfe7ff,#b8c8ff)}
+.p-agents{background:linear-gradient(160deg,#fff7b8,#ffe66b)}
+.p-tune{background:linear-gradient(160deg,#e4e6e3,#c7cbc5)}
+.p-ml{background:linear-gradient(160deg,#d9f0e6,#a9dcc4)}
+.card h3{margin-top:var(--s4)}
+.card .solved{margin-top:var(--s2)}
+.card .result{margin-top:var(--s3);padding-left:12px;border-left:3px solid var(--marker);color:var(--ink)}
+.card .links{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:var(--s4);font-weight:500}
+.card .links a{display:inline-flex;align-items:center;min-height:44px}
+
+/* Timeline */
+.axis,.tl li{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+@media (min-width:760px){.axis,.tl li{grid-template-columns:260px minmax(0,1fr);gap:24px}}
+.axis{font-size:13px;color:var(--muted);margin-bottom:6px}
+.axis .yrs{display:flex;justify-content:space-between}
+@media (max-width:759px){.axis{display:none}}
+.tl li{padding-block:18px;border-top:1px solid var(--rule)}
+.tl .who b{display:block}
+.tl .who span{font-size:15px;color:var(--muted)}
+.track{position:relative;height:14px;background:var(--surface);border-radius:3px;margin-top:6px}
+.track i{position:absolute;top:0;bottom:0;background:var(--ink);border-radius:3px}
+.track i.now{background:var(--pen)}
+.tl p{grid-column:1/-1;color:var(--muted);font-size:15px;max-width:60em}
+@media (min-width:760px){.tl p{grid-column:2}}
+
+/* Footer */
+footer{background:var(--ink);color:var(--bg);padding-block:clamp(56px,8vw,96px) 32px}
+footer a{color:inherit}
+footer h2{max-width:16em}
+footer .mail{display:inline-block;margin-top:var(--s5);font-size:clamp(20px,3vw,30px);font-weight:700;overflow-wrap:anywhere}
+footer .soc{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:var(--s5)}
+footer .soc a{display:inline-flex;align-items:center;min-height:44px}
+footer .small{margin-top:var(--s7);padding-top:var(--s4);border-top:1px solid color-mix(in srgb,var(--bg) 25%,transparent);font-size:14px;opacity:.75;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+footer :focus-visible{outline-color:var(--marker)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="#top">Chandrashekhar Chaudhari</a>
+    <nav aria-label="Primary">
+      <ul>
+        <li><a href="#about">About</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#work">Work</a></li>
+        <li><a href="#experience">Experience</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap hero" id="top">
+    <div>
+      <h1>Chandrashekhar Chaudhari</h1>
+      <p class="role">AI engineer, Generative AI and LLM systems</p>
+      <p class="value">I build LLM pipelines that read messy business documents and return data a database can trust.</p>
+      <div class="ctas">
+        <a class="btn solid" href="#work">See selected work</a>
+        <a class="btn line" href="#contact">Get in touch</a>
+      </div>
+      <p class="meta"><span>Surat, India</span><span>AI Engineer at Vinayaka Services</span><span>Working since 2018</span></p>
+    </div>
+
+    <figure class="demo">
+      <div class="doc" aria-hidden="true">
+        <b>Tax Invoice</b>
+        <div class="row"><span>No. <span class="f" style="--i:0">INV-2041</span></span><span>Date <span class="f" style="--i:1">12/03/2025</span></span></div>
+        <div>Bill to: <span class="f" style="--i:2">Shree Textiles</span>, Surat</div>
+        <div class="items">Cotton fabric, 420 m at ₹95<br>GST 5%</div>
+        <div class="total">Total <span class="f" style="--i:3">₹41,895</span></div>
+      </div>
+<pre aria-hidden="true"><code>{
+<span class="j" style="--i:0">  "invoice_no": "INV-2041",</span>
+<span class="j" style="--i:1">  "date": "2025-03-12",</span>
+<span class="j" style="--i:2">  "buyer": "Shree Textiles",</span>
+<span class="j" style="--i:3">  "total_inr": 41895</span>
+}
+<span class="j ok" style="--i:4">✓ matches InvoiceSchema</span></code></pre>
+      <figcaption class="cap">What most of my work does: a scanned page goes in, checked and structured data comes out. Sample invoice, not a real customer.</figcaption>
+    </figure>
+  </div>
+
+  <section class="band" id="about" aria-labelledby="about-h">
+    <div class="wrap about">
+      <div>
+        <h2 id="about-h">About</h2>
+        <p class="lead" style="margin-top:24px">I started in 2018 as a system engineer, keeping Windows and Linux machines and networks running. Scripting the routine work led me to Python, and then to three years of analytics for an apparel business.</p>
+        <p>Since July 2025 I've built generative AI products at Vinayaka Services: Gemini pipelines that turn scanned reports into validated JSON, and workflow tools that replaced manual data entry. Most of my care goes into the parts demos skip, like schema validation, retries, tracing and evaluation, because they decide whether an LLM feature survives real users.</p>
+      </div>
+      <dl class="facts">
+        <div><dt>Years building software and data systems</dt><dd class="big">8+</dd></div>
+        <div><dt>Certified on</dt><dd>Microsoft Azure AI, Oracle OCI Generative AI, Google Cloud Generative AI</dd></div>
+        <div><dt>Education</dt><dd>B.Sc. in Physics, 2018</dd></div>
+        <div><dt>Languages</dt><dd>English, Hindi, Gujarati</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="band" id="skills" aria-labelledby="skills-h">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="skills-h">Skills</h2>
+        <p>Grouped the way I use them on a project, from the model down to the server it runs on.</p>
+      </div>
+      <ul class="skills" id="skill-list"></ul>
+    </div>
+  </section>
+
+  <section class="band" id="work" aria-labelledby="work-h">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="work-h">Selected work</h2>
+        <p>Four systems across retrieval, agents, fine-tuning and forecasting.</p>
+      </div>
+      <div class="projects" id="project-list"></div>
+    </div>
+  </section>
+
+  <section class="band" id="experience" aria-labelledby="exp-h">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="exp-h">Experience</h2>
+        <p>Infrastructure, Python, analytics, then AI. Bars show each role on a 2018 to today scale.</p>
+      </div>
+      <div class="axis" aria-hidden="true"><span></span><div class="yrs"><span>2018</span><span>2020</span><span>2022</span><span>2024</span><span>2026</span></div></div>
+      <ol class="tl" id="role-list"></ol>
+    </div>
+  </section>
+</main>
+
+<footer id="contact">
+  <div class="wrap">
+    <h2>Hiring for an AI or LLM engineering role? Tell me about the system and the team.</h2>
+    <a class="mail" href="mailto:chandrashekhar130697@gmail.com">chandrashekhar130697@gmail.com</a>
+    <div class="soc">
+      <a href="https://www.linkedin.com/in/chandrashekhar1997/">LinkedIn</a>
+      <a href="https://github.com/Chandrashekhar569">GitHub</a>
+    </div>
+    <div class="small"><span>© 2026 Chandrashekhar Chaudhari</span><span>Surat, India (IST, UTC+5:30). I reply within one business day.</span></div>
+  </div>
+</footer>
+
+<script>
+{
+  const skills = [
+    ["Generative AI and LLMs", "Typed outputs, streaming, caching and visible token cost.", ["Google Gemini","Azure OpenAI","OpenAI GPT","Anthropic Claude","Structured outputs","Prompt engineering"]],
+    ["Retrieval and RAG", "Finds exact terms and meaning, then answers only from cited passages.", ["Qdrant","pgvector","Embeddings","BM25 hybrid search","Cross-encoder reranking","RAGAS"]],
+    ["Agents and orchestration", "Small, typed agents with tools, bounded retries and a person in the loop.", ["LangGraph","LangChain","MCP","LangSmith","Function calling","Guardrails"]],
+    ["Machine learning", "Training and fine-tuning when it pays off, always against a baseline.", ["PyTorch","Hugging Face","PEFT (LoRA, QLoRA)","scikit-learn","XGBoost"]],
+    ["Backend, data and automation", "The plumbing that makes AI useful to the people relying on it.", ["Python","SQL","FastAPI","Flask","Pandas","JavaScript","Apps Script","Playwright","Power BI"]],
+    ["Cloud and MLOps", "From notebook to a monitored endpoint on any of three clouds.", ["Azure AI Foundry","Vertex AI","Oracle Cloud","Docker","Cloud Run","MLflow","vLLM","GitHub Actions","Linux"]],
+  ];
+
+  // shot: the label shown until a real screenshot replaces the block
+  const projects = [
+    { cls:"p-rag", shot:"Screenshot: an answer with its cited source passages",
+      title:"Enterprise RAG knowledge assistant",
+      solved:"Staff searched long policy PDFs by hand, and a plain chatbot made up answers no one could check. This answers from the documents and cites the passage for every claim.",
+      result:"30% fewer hallucinated answers, measured with RAGAS faithfulness.",
+      tech:["Python","LangChain","Qdrant","FastAPI","Docker","Cloud Run","RAGAS"] },
+    { cls:"p-agents", shot:"Screenshot: invoice check with the drafted follow-up awaiting approval",
+      title:"Multi-agent invoice workflow",
+      solved:"Purchase orders and invoices were checked against system records by hand. A supervisor agent now routes each document to extraction, validation and drafting agents.",
+      result:"No more copy-paste checks, and a person approves every email before it goes out.",
+      tech:["LangGraph","MCP","Gemini","OpenAI","LangSmith","Python"] },
+    { cls:"p-tune", shot:"Chart: accuracy, latency and cost of each model side by side",
+      title:"Domain LLM fine-tuning",
+      solved:"Hosted models were accurate but costly at volume and sent data off-site. I fine-tuned an open 7–8B model with QLoRA for structured extraction and served it with vLLM.",
+      result:"A like-for-like benchmark against the base model and a GPT-class API, plus a self-hosted option.",
+      tech:["Transformers","PEFT","PyTorch","vLLM","MLflow"] },
+    { cls:"p-ml", shot:"Chart: forecast against actual sales and the seasonal baseline",
+      title:"Demand forecasting pipeline",
+      solved:"Purchase plans ran on last year's numbers and models were never retrained. An XGBoost forecaster now retrains, registers and deploys on its own, with drift alerts.",
+      result:"Forecast error reported against a seasonal-naive baseline, so the gain is measured.",
+      tech:["XGBoost","scikit-learn","MLflow","Docker","GitHub Actions","Pandas"] },
+  ];
+
+  // start and end as [year, month]; null end means current
+  const roles = [
+    ["AI Engineer","Vinayaka Services",[2025,7],null,"Gemini document-intelligence pipelines that return validated JSON, and workflow tools with REST APIs, role-based logins and alerts."],
+    ["Data Analyst","CDL Fineshine",[2025,4],[2025,6],"Merged operational data into recurring management reports and replaced manual Excel work with Python."],
+    ["Data Analyst","Vivanta Fashion",[2022,12],[2025,3],"Dashboards for stock, orders and sales trends that fed purchase and production planning; automated weekly and monthly MIS."],
+    ["Python Developer","Radix HR Solutions",[2021,10],[2022,6],"Python services, REST integrations and parsers for résumés and candidate records."],
+    ["System Engineer","Maksat Technologies",[2018,5],[2021,9],"Kept Windows and Linux systems and networks running, and scripted routine admin work."],
+  ];
+
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const tags = list => `<ul class="tags">${list.map(t => `<li>${esc(t)}</li>`).join("")}</ul>`;
+
+  document.getElementById("skill-list").innerHTML = skills.map(([name, note, list]) =>
+    `<li><h3>${esc(name)}</h3><p>${esc(note)}</p>${tags(list)}</li>`).join("");
+
+  document.getElementById("project-list").innerHTML = projects.map(p => `
+    <article class="card">
+      <div class="shot ${p.cls}" data-screenshot><span>${esc(p.shot)}</span></div>
+      <h3>${esc(p.title)}</h3>
+      <p class="solved">${esc(p.solved)}</p>
+      <p class="result">${esc(p.result)}</p>
+      ${tags(p.tech)}
+      <div class="links"><a href="https://github.com/Chandrashekhar569">Code on GitHub</a><a href="#contact">Ask me about it</a></div>
+    </article>`).join("");
+
+  const now = new Date();
+  const t = d => d ? d[0] + (d[1] - 1) / 12 : now.getFullYear() + now.getMonth() / 12;
+  const from = 2018, to = t(null);
+  const mon = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const fmt = d => d ? `${mon[d[1]-1]} ${d[0]}` : "now";
+  const pct = x => ((x - from) / (to - from) * 100).toFixed(2);
+
+  document.getElementById("role-list").innerHTML = roles.map(([title, co, s, e, note]) => `
+    <li>
+      <div class="who"><b>${esc(title)}, ${esc(co)}</b><span>${fmt(s)} – ${fmt(e)}</span></div>
+      <div class="track" aria-hidden="true"><i class="${e ? "" : "now"}" style="left:${pct(t(s))}%;width:${Math.max(1, pct(t(e) + (e ? 1/12 : 0)) - pct(t(s)))}%"></i></div>
+      <p>${esc(note)}</p>
+    </li>`).join("");
+
+  // highlight the nav link for the section in view
+  const links = [...document.querySelectorAll("nav a")];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (!en.isIntersecting) return;
+      links.forEach(a => a.toggleAttribute("aria-current", a.getAttribute("href") === "#" + en.target.id));
+    });
+  }, { rootMargin: "-40% 0px -55% 0px" });
+  ["about","skills","work","experience","contact"].forEach(id => spy.observe(document.getElementById(id)));
+}
+</script>
+</body>
+</html>
