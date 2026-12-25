@@ -12,17 +12,19 @@ export type Shot = {
   key: [number, number, number];
   power: number;
   dawn: number;
+  /** Portrait screens only: how far up the frame the subject sits. */
+  lift?: number;
 };
 
 export const SHOTS: Record<string, Shot> = {
   hero: { pos: [0, 2.6, 19], look: [0, 3.7, 0], side: 0, key: [-2.3, 5.5, 1.6], power: 80, dawn: 0 },
-  work: { pos: [0.5, 7.2, -22], look: [-3, 2.6, -52], side: 0, key: [-5, 6, -44], power: 75, dawn: 0.02 },
-  rag: { pos: [0.6, 2.9, -39], look: [-7, 3.5, -52], side: 1, key: [1, 7.5, -41], power: 130, dawn: 0.04 },
-  agents: { pos: [-0.8, 4.6, -71.5], look: [7, 2.9, -86], side: -1, key: [7, 6.6, -80], power: 110, dawn: 0.06 },
-  finetune: { pos: [1.2, 4.4, -106], look: [-7, 3, -120], side: 1, key: [-4, 6.6, -113], power: 170, dawn: 0.1 },
-  mlops: { pos: [-2.2, 4.4, -138], look: [6, 2.5, -154], side: -1, key: [5, 7, -147], power: 170, dawn: 0.18 },
+  work: { pos: [3.5, 6.4, -27], look: [-6.4, 3, -54], side: 0.9, key: [-3, 7, -44], power: 110, dawn: 0.02 },
+  rag: { pos: [0.6, 2.9, -39], look: [-7, 3.5, -52], side: 1, key: [2, 8.5, -36], power: 130, dawn: 0.04 },
+  agents: { pos: [-0.8, 4.6, -71.5], look: [7, 2.9, -86], side: -1, key: [7, 6.6, -80], power: 110, dawn: 0.06, lift: 0.235 },
+  finetune: { pos: [1.2, 4.4, -106], look: [-7, 3, -120], side: 1, key: [-4, 6.6, -113], power: 170, dawn: 0.1, lift: 0.2 },
+  mlops: { pos: [-2.8, 4.8, -134.5], look: [6.9, 2.7, -154], side: -1, key: [5, 7, -147], power: 170, dawn: 0.18 },
   ask: { pos: [-0.6, 4.8, -152], look: [0, 3.6, -192], side: 0, key: [0, 7, -176], power: 170, dawn: 0.24 },
-  skills: { pos: [0, 3.2, -168], look: [0, 3, -192], side: 1.1, key: [0, 7, -182], power: 170, dawn: 0.28 },
+  skills: { pos: [0, 3.2, -168], look: [0, 3.5, -192], side: 1.1, key: [0, 7, -182], power: 170, dawn: 0.28, lift: 0.215 },
   hall: { pos: [0.7, 1.9, -217], look: [0, 2.3, -260], side: 0.8, key: [0, 4.2, -230], power: 90, dawn: 0.12 },
   numbers: { pos: [-0.7, 2.5, -242], look: [0, 2.3, -280], side: -0.8, key: [0, 4.2, -254], power: 90, dawn: 0.24 },
   role0: { pos: [0, 2.4, -263], look: [0, 3.5, -280], side: 1, key: [2.5, 4, -276], power: 150, dawn: 0.38 },

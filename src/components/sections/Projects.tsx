@@ -1,16 +1,61 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { film } from "@/film/state";
 import { projects, type Project } from "@/lib/content";
 import { site } from "@/lib/site";
 
-/** What the 3D set behind each project is showing. */
-const scene: Record<string, string> = {
-  rag: "The archive is searched layer by layer, and only the pages that answer the question come forward.",
-  agents: "The supervisor hands work to three agents. Everything stops at the ring until a person approves it.",
-  finetune: "The dark layers are the frozen base model. The thin lit ones are the LoRA adapters being trained.",
-  mlops: "Stone is sales history. Light is the forecast.",
+/**
+ * Each 3D set can be worked by the visitor. The list cycles with every press:
+ * the note says what the set is showing now, and `act` is the button that changes it.
+ */
+const scene: Record<string, { note: string; act: string }[]> = {
+  rag: [
+    { note: "The archive is searched layer by layer, and only the pages that answer the question come forward.", act: "Search again" },
+    { note: "A different question, so three different pages come forward.", act: "Search again" },
+    { note: "Another question, another three pages. The rest stay on the shelf.", act: "Search again" },
+  ],
+  agents: [
+    { note: "Three drafts wait at the ring. Nothing goes out until a person approves it, so here that's you.", act: "Approve" },
+    { note: "Approved, and only now sent.", act: "Bring the next three" },
+  ],
+  finetune: [
+    { note: "The dark layers are the frozen base model. The thin lit ones are the LoRA adapters being trained.", act: "Take the adapters out" },
+    { note: "The base model alone. Training never changed it, so the adapters can come and go.", act: "Put the adapters back" },
+  ],
+  mlops: [
+    { note: "Stone is sales history. Light is the forecast.", act: "Retrain" },
+    { note: "Newer sales came in, the model retrained, and the forecast was drawn again.", act: "Retrain again" },
+  ],
 };
+
+function Scene({ id, children }: { id: string; children: React.ReactNode }) {
+  const [n, setN] = useState(film.step[id]);
+  // The forecast keeps its "retrained" wording; the others cycle.
+  const at = id === "mlops" ? Math.min(n, 1) : n % scene[id].length;
+  const { note, act } = scene[id][at];
+  return (
+    <>
+      <p className="scene-note scene-note--live" aria-live="polite">
+        {note}
+      </p>
+      <div className="btns">
+        {children}
+        <button
+          type="button"
+          className="btn"
+          onClick={() => {
+            film.step[id] = n + 1;
+            setN(n + 1);
+            film.poke();
+          }}
+        >
+          {act}
+        </button>
+      </div>
+    </>
+  );
+}
 
 function List({ title, items }: { title: string; items: string[] }) {
   return (
@@ -103,16 +148,30 @@ export function Projects() {
 
   return (
     <div id="work">
-      <section className="shot shot--center shot--short" data-shot="work" aria-labelledby="work-title">
+      <section className="shot shot--left shot--short" data-shot="work" aria-labelledby="work-title">
         <div className="copy">
-          <h2 className="title title--xl" id="work-title">
+          <h2 className="title" id="work-title">
             Four systems, built end to end
           </h2>
+          <ul className="index">
+            {projects.map((p) => (
+              <li key={p.id}>
+                <a href={`#${p.id}`}>{p.name}</a>
+              </li>
+            ))}
+          </ul>
+          <p className="scene-note">
+            Each scene has a button that runs it. There is more on my{" "}
+            <a className="link" href={site.github} target="_blank" rel="noopener noreferrer">
+              GitHub
+            </a>
+            .
+          </p>
         </div>
       </section>
 
       {projects.map((p, i) => (
-        <article key={p.id} className={`shot shot--hold ${i % 2 ? "shot--right" : "shot--left"}`} data-shot={p.id} aria-labelledby={`p-${p.id}`}>
+        <article key={p.id} id={p.id} className={`shot shot--hold ${i % 2 ? "shot--right" : "shot--left"}`} data-shot={p.id} aria-labelledby={`p-${p.id}`}>
           <div className="shot__pin">
             <div className="copy">
               <h3 className="title" id={`p-${p.id}`}>
@@ -120,17 +179,11 @@ export function Projects() {
               </h3>
               <p className="lead">{p.tagline}</p>
               <p>{p.impact[0]}</p>
-              <p className="scene-note">{scene[p.id]}</p>
-              <div className="btns">
+              <Scene id={p.id}>
                 <button type="button" className="btn btn--fill" onClick={() => setOpen(p)}>
                   Read the case study
                 </button>
-                {i === projects.length - 1 ? (
-                  <a className="btn" href={site.github} target="_blank" rel="noopener noreferrer">
-                    More on GitHub
-                  </a>
-                ) : null}
-              </div>
+              </Scene>
             </div>
           </div>
         </article>

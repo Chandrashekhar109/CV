@@ -113,16 +113,16 @@ export type FilmHandle = { setTheme: (t: "dark" | "light") => void; setMotion: (
 
 export function createFilm(canvas: HTMLCanvasElement, opts: { theme: "dark" | "light"; motion: boolean; font: string; skills: string[]; years: string[] }): FilmHandle {
   const small = window.innerWidth < 820;
-  const weak = small || ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 2;
+  const weak = ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 2;
   let motion = opts.motion;
 
   const renderer = new THREE.WebGLRenderer({ canvas, powerPreference: "high-performance" });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  const maxDpr = Math.min(window.devicePixelRatio, weak ? 1.5 : 1.75);
+  const maxDpr = Math.min(window.devicePixelRatio, small || weak ? 1.5 : 1.75);
   let dpr = maxDpr;
   let level = 0;
   try {
-    level = Math.min(LEVELS.length - 1, Math.max(0, Number(localStorage.getItem(LEVEL_KEY)) || 0));
+    level = Math.min(LEVELS.length - 1, Math.max(0, Number(localStorage.getItem(LEVEL_KEY) ?? (small ? 2 : 0)) || 0));
   } catch {}
 
   const scene = new THREE.Scene();
@@ -158,7 +158,7 @@ export function createFilm(canvas: HTMLCanvasElement, opts: { theme: "dark" | "l
     { set: pillarSet, shot: "skills" },
     { set: S.gates(mats, opts.years, opts.font), shot: "role0" },
     { set: S.sunrise(mats, small), shot: "contact" },
-    { set: S.drift(mats, small ? 40 : 90), shot: "hero" },
+    { set: S.drift(mats, small ? 60 : 130, camera, key.position), shot: "hero" },
   ];
   sets.forEach((s) => scene.add(s.set.group));
 
@@ -263,7 +263,8 @@ export function createFilm(canvas: HTMLCanvasElement, opts: { theme: "dark" | "l
     H = canvas.clientHeight || window.innerHeight;
     // Held shots draw one frame at a time, so any machine can afford full quality there.
     const q = LEVELS[motion ? level : 0];
-    dpr = Math.min(maxDpr, weak && q.scale >= 1 ? 1.25 : q.scale);
+    // Phones pack more pixels per inch, so the same rung renders a little finer there.
+    dpr = Math.min(maxDpr, weak && q.scale >= 1 ? 1.25 : q.scale * (small ? 1.25 : 1));
     useMirror = !!mirror && q.mirror > 0;
     if (mirror && useMirror) mirror.getRenderTarget().setSize(q.mirror, Math.round(q.mirror * 0.5625));
     usePost = !weak && q.soft > 0;
@@ -287,7 +288,7 @@ export function createFilm(canvas: HTMLCanvasElement, opts: { theme: "dark" | "l
   };
 
   /* ---------- frame ---------- */
-  let cur = -1, time = 16, last = performance.now(), raf = 0, slow = 0, frames = 0, lx = 0, ly = 0, px = 0, py = 0;
+  let cur = -1, time = 16, last = performance.now(), raf = 0, slow = 0, frames = 0, spent = 0, lx = 0, ly = 0, px = 0, py = 0;
   const prog: Record<string, number> = {};
   const look = new THREE.Vector3();
   const mix3 = (a: [number, number, number], b: [number, number, number], t: number, out: THREE.Vector3) => out.set(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t);
@@ -315,7 +316,10 @@ export function createFilm(canvas: HTMLCanvasElement, opts: { theme: "dark" | "l
     camera.lookAt(look);
     const side = A.side + (B.side - A.side) * f;
     const tall = W / H < 1.0;
-    camera.setViewOffset(W, H, tall ? 0 : -side * W * 0.2, tall ? H * 0.17 : 0, W, H);
+    const la = A.lift ?? 0.17, lb = B.lift ?? 0.17;
+    camera.setViewOffset(W, H, tall ? 0 : -side * W * 0.2, tall ? H * (la + (lb - la) * f) : 0, W, H);
+    camera.updateMatrixWorld();
+    film.side = side;
 
     const dawn = A.dawn + (B.dawn - A.dawn) * f;
     c1.set(L.fog).lerp(c2.set(L.dawnFog), dawn);
@@ -376,10 +380,12 @@ export function createFilm(canvas: HTMLCanvasElement, opts: { theme: "dark" | "l
     // Step quality down if this machine can't hold a smooth frame rate.
     if (motion && raw < 250) {
       frames++;
+      spent += raw;
       if (raw > 24) slow++;
-      if (frames >= 45) {
-        if (slow > 20 && level < LEVELS.length - 1) {
-          level++;
+      if (frames >= 30) {
+        if (slow > 8 && level < LEVELS.length - 1) {
+          // Far off the pace: skip a rung, so slow machines settle in a few seconds.
+          level = Math.min(LEVELS.length - 1, level + (spent / frames > 40 ? 2 : 1));
           // Skip rungs that change nothing on this screen.
           if (level === 1 && maxDpr <= 1) level++;
           try {
@@ -387,7 +393,7 @@ export function createFilm(canvas: HTMLCanvasElement, opts: { theme: "dark" | "l
           } catch {}
           resize();
         }
-        frames = slow = 0;
+        frames = slow = spent = 0;
       }
     }
   };

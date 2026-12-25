@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { motionOn } from "./state";
+import { film, motionOn } from "./state";
 
 /** Materials shared by every set, so a theme change is a handful of colour swaps. */
 export type Mats = ReturnType<typeof makeMats>;
@@ -25,6 +25,19 @@ const clamp = (x: number) => Math.min(1, Math.max(0, x));
 const ease = (x: number) => {
   const t = clamp(x);
   return t * t * (3 - 2 * t);
+};
+
+/** Seconds since a visitor last worked this scene. With motion off, changes land at once. */
+const since = (id: string) => {
+  let seen = film.step[id];
+  let at = -99;
+  return (t: number) => {
+    if (film.step[id] !== seen) {
+      seen = film.step[id];
+      at = t;
+    }
+    return motionOn() ? t - at : 99;
+  };
 };
 
 function canvasTex(w: number, h: number, draw: (c: CanvasRenderingContext2D) => void) {
@@ -313,7 +326,7 @@ export function hall(m: Mats): FilmSet {
   const rows = 17;
   const racks = instanced(new THREE.BoxGeometry(1.5, 4.8, 2.1), m.rack, rows * 2);
   const leds = instanced(new THREE.BoxGeometry(0.03, 0.05, 0.13), m.led, rows * 2 * 48);
-  const on = [new THREE.Color("#8fe3ff").multiplyScalar(1.7), WARM.clone().multiplyScalar(1.9), new THREE.Color("#0d2029")];
+  const on = [new THREE.Color("#8fe3ff").multiplyScalar(1.7), WARM.clone().multiplyScalar(1.9), new THREE.Color("#2e444e")];
   let k = 0;
   for (let i = 0; i < rows; i++)
     for (const s of [-1, 1]) {
@@ -350,23 +363,43 @@ export function archive(m: Mats): FilmSet {
   group.rotation.y = 0.42;
   const nx = 8, ny = 5, nz = 5;
   const mesh = instanced(sheetGeo(), m.paper, nx * ny * nz);
-  const picks = [[2, 3, 4], [5, 1, 4], [4, 2, 3]];
-  let k = 0;
-  d.rotation.set(0, 0, 0);
-  for (let x = 0; x < nx; x++)
-    for (let y = 0; y < ny; y++)
-      for (let z = 0; z < nz; z++) {
-        const hit = picks.some((p) => p[0] === x && p[1] === y && p[2] === z);
-        d.position.set((x - 3.5) * 0.95, 0.9 + y * 1.28, (z - 2) * 1.05);
-        d.scale.setScalar(hit ? 0 : 1);
-        put(mesh, k++);
-      }
-  const hits = picks.map((p) => {
+  // Three searches, each with its own three matching pages.
+  const searches = [
+    [[2, 3, 4], [5, 1, 4], [4, 2, 3]],
+    [[1, 1, 4], [3, 4, 4], [6, 3, 4]],
+    [[0, 2, 4], [4, 0, 4], [7, 4, 4]],
+  ];
+  const at = (p: number[]) => new THREE.Vector3((p[0] - 3.5) * 0.95, 0.9 + p[1] * 1.28, (p[2] - 2) * 1.05);
+  let filled = -1;
+  const shelve = (q: number) => {
+    if (q === filled) return;
+    filled = q;
+    let k = 0;
+    d.rotation.set(0, 0, 0);
+    for (let x = 0; x < nx; x++)
+      for (let y = 0; y < ny; y++)
+        for (let z = 0; z < nz; z++) {
+          const hit = searches[q].some((p) => p[0] === x && p[1] === y && p[2] === z);
+          d.position.copy(at([x, y, z]));
+          d.scale.setScalar(hit ? 0 : 1);
+          put(mesh, k++);
+        }
+    mesh.instanceMatrix.needsUpdate = true;
+  };
+  shelve(0);
+  const ink = new THREE.MeshBasicMaterial({ color: "#ff9d2e", transparent: true, opacity: 0.6, depthWrite: false });
+  const hits = searches[0].map(() => {
     const s = new THREE.Mesh(sheetGeo(), m.paperLit);
-    s.userData.from = new THREE.Vector3((p[0] - 3.5) * 0.95, 0.9 + p[1] * 1.28, (p[2] - 2) * 1.05);
+    // The passage that answers the question, marked on the page.
+    const mark = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.13), ink);
+    s.add(mark);
     group.add(s);
     return s;
   });
+  // Where each search leaves its pages, and which lines it marks.
+  const rows = [[0, 0, 0], [0.45, -0.35, 0.45], [-0.4, 0.4, -0.05]];
+  const lines = [[0.24, 0.1, 0.17], [0.02, 0.22, 0.12], [0.16, 0.05, 0.26]];
+  const clock = since("rag");
   const scan = box(8.2, 0.035, 5.6, m.glow);
   group.add(mesh, scan);
   return {
@@ -374,16 +407,25 @@ export function archive(m: Mats): FilmSet {
     near: 14,
     far: -68,
     update(t, p) {
-      const out = ease((p - 0.25) * 2);
+      // A new search puts the old pages back, sweeps the shelves, then pulls the new ones.
+      const s = clock(t);
+      const n = film.step.rag;
+      const back = s < 0.7;
+      const q = (back ? n - 1 : n) % searches.length;
+      shelve(q);
+      const out = ease((p - 0.25) * 2) * (back ? 1 - ease(s / 0.65) : ease((s - 1.2) / 1.1));
       hits.forEach((s, i) => {
-        const f = s.userData.from as THREE.Vector3;
+        const f = at(searches[q][i]);
         const e = ease(out * 1.6 - i * 0.2);
-        s.position.set(f.x + ((i - 1) * 1.5 + 0.4 - f.x) * e, f.y + (3.3 - f.y) * e, f.z + (6.1 - f.z) * e + Math.sin(t + i) * 0.05);
+        s.position.set(f.x + ((i - 1) * 1.5 + 0.4 - f.x) * e, f.y + (3.3 + rows[q][i] - f.y) * e, f.z + (6.1 - f.z) * e + Math.sin(t + i) * 0.05);
         s.scale.setScalar(1 + e * 0.5);
         s.rotation.y = e * (0.16 - i * 0.16);
+        s.children[0].position.set(0, lines[q][i], 0.1);
+        s.children[0].scale.x = Math.max(0.001, ease((e - 0.8) / 0.2));
       });
-      scan.position.y = 0.3 + ease(p * 1.7) * 6.4;
-      scan.visible = p < 0.62;
+      const again = s > 0.5 && s < 1.9;
+      scan.position.y = 0.3 + (again ? ease((s - 0.5) / 1.4) : ease(p * 1.7)) * 6.4;
+      scan.visible = again || p < 0.62;
     },
   };
 }
@@ -414,7 +456,10 @@ export function crew(m: Mats): FilmSet {
   const arch = new THREE.Mesh(new THREE.TorusGeometry(1.25, 0.09, 14, 80), m.glow);
   arch.position.copy(gate);
   group.add(arch);
-  const N = 12;
+  const N = 3;
+  const clock = since("agents");
+  let start = -1;
+  let batch = 0;
   const mail = instanced(sheetGeo(), m.paperLit, N);
   group.add(mail);
   const v = new THREE.Vector3();
@@ -422,19 +467,34 @@ export function crew(m: Mats): FilmSet {
     group,
     near: -34,
     far: -102,
-    update(t) {
+    update(t, p) {
       sup.rotation.set(t * 0.12, t * 0.22, 0);
       ring.rotation.set(Math.PI / 2 + Math.sin(t * 0.4) * 0.35, Math.cos(t * 0.33) * 0.3, 0);
+      const s = clock(t);
+      const n = film.step.agents;
+      const sent = n % 2 === 1;
+      const still = !motionOn();
+      if (start < 0 && p > 0.12) start = t;
+      if (!sent && n !== batch) {
+        batch = n;
+        start = t;
+      }
+      // A batch goes out to the workers and on to the gate, then waits for a person.
+      const run = still ? 9 : start < 0 ? 0 : t - start;
+      // Approving early is fine: the drafts still finish the trip before they leave.
+      const go = Math.min(s, run - 5);
       for (let i = 0; i < N; i++) {
-        const u = (t * 0.07 + i / N) % 1;
-        const lane = curves[i % 3];
-        // out to a worker, on to the gate, pause for review, then through
-        if (u < 0.35) lane[0].getPoint(ease(u / 0.35), v);
-        else if (u < 0.7) lane[1].getPoint(ease((u - 0.35) / 0.35), v);
-        else v.copy(gate).add(new THREE.Vector3(0, 0, Math.max(0, u - 0.84) * 26));
-        d.position.copy(v);
-        d.rotation.set(0, u < 0.7 ? Math.sin(t + i) * 0.5 : 0, 0);
-        d.scale.setScalar(0.6 * ease(u * 12) * ease((1 - u) * 12));
+        const lane = curves[i];
+        const u = clamp((run - i * 0.35) / 4.2);
+        const away = sent ? (still ? 0.55 : ease((go - i * 0.18) / 1.6)) : 0;
+        if (u < 0.45) lane[0].getPoint(ease(u / 0.42), v);
+        else lane[1].getPoint(ease((u - 0.5) / 0.5), v);
+        const parked = ease((u - 0.75) / 0.25);
+        d.position.set(v.x + (i - 1) * 0.66 * parked, v.y + Math.sin(t * 0.9 + i) * 0.03 * parked, v.z + away * 5);
+        d.position.x += (i - 1) * away * 1.6;
+        d.position.y += away * 1.2;
+        d.rotation.set(0, Math.sin(t + i) * 0.5 * (1 - parked), 0);
+        d.scale.setScalar(0.86 * ease(u * 14) * (still ? 1 : 1 - ease((away - 0.7) / 0.3)));
         put(mail, i);
       }
       mail.instanceMatrix.needsUpdate = true;
@@ -459,13 +519,18 @@ export function layers(m: Mats): FilmSet {
       group.add(a);
     }
   }
+  const clock = since("finetune");
   return {
     group,
     near: -66,
     far: -136,
     update(t, p) {
+      const s = clock(t);
+      const off = film.step.finetune % 2 === 1;
       thin.forEach((a, i) => {
-        const e = ease(p * 2.1 - i * 0.09);
+        const k = ease(s * 1.3 - i * 0.08);
+        const e = ease(p * 2.1 - i * 0.09) * (film.step.finetune === 0 ? 1 : off ? 1 - k : k);
+        a.visible = e > 0.02;
         a.position.x = (i % 2 ? 1 : -1) * (6.5 * (1 - e) + 0.9);
         a.position.z = Math.sin(t * 0.5 + i) * 0.04;
         a.scale.x = 0.4 + e * 0.6;
@@ -484,8 +549,12 @@ export function forecast(m: Mats): FilmSet {
   const nx = 40, nz = 5, cut = 27;
   const past = instanced(new THREE.BoxGeometry(0.2, 1, 0.62), m.stone, cut * nz);
   const next = instanced(new THREE.BoxGeometry(0.2, 1, 0.62), m.amber, (nx - cut) * nz);
-  const height = (x: number, z: number) =>
-    1.5 + x * 0.035 + Math.sin(x * 0.52 + z * 0.35) * 0.75 + Math.sin(x * 1.7 + z * 2) * 0.2 + (x % 13 === 9 ? 1.1 : 0) + z * 0.14;
+  // Each retrain moves the window five periods on, so history slides and the forecast is redrawn.
+  const height = (col: number, z: number, n: number) => {
+    const x = col + n * 5;
+    return 1.5 + col * 0.035 + Math.sin(x * 0.52 + z * 0.35) * 0.75 + Math.sin(x * 1.7 + z * 2) * 0.2 + (x % 13 === 9 ? 1.1 : 0) + z * 0.14;
+  };
+  const clock = since("mlops");
   group.add(past, next);
   return {
     group,
@@ -493,12 +562,17 @@ export function forecast(m: Mats): FilmSet {
     far: -170,
     update(t, p) {
       let a = 0, b = 0;
+      const s = clock(t);
+      const n = film.step.mlops;
+      const slide = ease(s / 1.1);
       d.rotation.set(0, 0, 0);
       for (let x = 0; x < nx; x++)
         for (let z = 0; z < nz; z++) {
           const future = x >= cut;
           const grow = future ? ease(p * 2.6 - 0.3 - (x - cut) * 0.07) : 1;
-          const h = Math.max(0.02, height(x, z) * grow);
+          const was = height(x, z, Math.max(0, n - 1)), now = height(x, z, n);
+          const redraw = s < 0.6 ? was * (1 - ease(s / 0.55)) : now * ease((s - 1) * 1.1 - (x - cut) * 0.06);
+          const h = Math.max(0.02, (future ? redraw : was + (now - was) * slide) * grow);
           d.position.set((x - nx / 2) * 0.24, h / 2, -z * 0.95 + 1.5);
           d.scale.set(1, h, 1);
           put(future ? next : past, future ? b++ : a++);
@@ -520,19 +594,19 @@ export function pillars(m: Mats, names: string[], font: string): FilmSet & { sel
     const x = (i - 2.5) * 1.95;
     g.position.set(x, 0, Math.abs(i - 2.5) * 0.55);
     g.rotation.y = -x * 0.045;
-    const strip = box(1.44, 0.08, 1.44, m.glow, 0, 5, 0);
+    const strip = box(1.44, 0.08, 1.44, m.glow, 0, 6.4, 0);
     const base = box(1.44, 0.05, 1.44, m.glow, 0, 0.45, 0);
     const mat = new THREE.MeshBasicMaterial({ map: wordTex(name, font, 640, 128, 104), transparent: true, depthWrite: false });
-    const label = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 0.84), mat);
+    const label = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 1.04), mat);
     label.rotation.z = Math.PI / 2;
-    label.position.set(0, 2.7, 0.73);
-    g.add(box(1.4, 5, 1.4, m.metal, 0, 2.5, 0), strip, base, label);
+    label.position.set(0, 3.45, 0.73);
+    g.add(box(1.4, 6.4, 1.4, m.metal, 0, 3.2, 0), strip, base, label);
     group.add(g);
     return { g, strip, base, mat, k: i === 0 ? 1 : 0 };
   });
   return {
     group,
-    near: -128,
+    near: -136,
     far: -196,
     select: (i) => (on = i),
     update(t) {
@@ -601,11 +675,20 @@ export function sunrise(m: Mats, small: boolean): FilmSet {
 }
 
 /* Loose pages drifting ahead of the camera for the whole journey. */
-export function drift(m: Mats, n: number): FilmSet {
+export function drift(m: Mats, n: number, camera: THREE.PerspectiveCamera, lamp: THREE.Vector3): FilmSet {
   const group = new THREE.Group();
   const mesh = instanced(sheetGeo(), m.paper, n);
   const seed = Array.from({ length: n }, () => ({ x: (rnd() < 0.5 ? -1 : 1) * (2.6 + rnd() * 9), y: 0.6 + rnd() * 6.5, z: rnd() * 64, r: rnd() * 6.283 }));
   group.add(mesh);
+  const v = new THREE.Vector3();
+  /** 0 where the page's words sit, 1 where the frame is free. */
+  const clear = (x: number, y: number) => {
+    if (camera.aspect < 1) return ease((y + 0.05) / 0.3);
+    const s = film.side;
+    const beside = ease((x * Math.sign(s) + 0.12) / 0.2);
+    const around = ease((Math.abs(x) - 0.68) / 0.15);
+    return around + (beside - around) * ease((Math.abs(s) - 0.2) / 0.5);
+  };
   return {
     group,
     near: -8,
@@ -617,7 +700,13 @@ export function drift(m: Mats, n: number): FilmSet {
         const ahead = 64 - w;
         d.position.set(s.x, s.y + Math.sin(t * 0.5 + s.r) * 0.3, camZ - ahead + 2);
         d.rotation.set(s.r + t * 0.24, s.r * 2 + t * 0.3, t * 0.12);
-        d.scale.setScalar(0.55 * ease(w / 8));
+        // Keep pages off the lamp, where they burn out to a white blob.
+        const cool = ease((d.position.distanceTo(lamp) - 2.2) / 2);
+        v.copy(d.position).project(camera);
+        // Nothing passes between the camera and the subject of a held shot.
+        const mid = camera.aspect < 1 ? 0 : 0.42 * film.side;
+        const front = (1 - ease((ahead - 24) / 6)) * (1 - ease((Math.abs(v.x - mid) - 0.4) / 0.12)) * ease(Math.abs(film.side) * 2);
+        d.scale.setScalar(0.55 * ease(w / 8) * cool * clear(v.x, v.y) * (1 - front));
         put(mesh, i);
       });
       mesh.instanceMatrix.needsUpdate = true;

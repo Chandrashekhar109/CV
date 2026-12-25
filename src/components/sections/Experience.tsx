@@ -15,7 +15,7 @@ export function Experience() {
             </h3>
             <p className="lead">{r.company}</p>
             <p>{r.impact}</p>
-            <details className="more">
+            <details className="more" open={i === 0}>
               <summary>What I did there</summary>
               <ul>
                 {r.accomplishments.map((a) => (

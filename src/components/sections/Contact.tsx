@@ -49,7 +49,7 @@ export function Contact() {
     <section className="shot shot--left" id="contact" data-shot="contact" aria-labelledby="contact-title">
       <div className="copy">
         <h2 className="title title--xl" id="contact-title">
-          Let&apos;s talk
+          Let’s talk
         </h2>
         <p className="lead">
           Hiring for an AI or LLM engineering role? Write to me and I&apos;ll reply within one business day.

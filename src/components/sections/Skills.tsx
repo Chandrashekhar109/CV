@@ -24,7 +24,7 @@ export function Skills() {
 
   return (
     <section className="shot shot--left" id="skills" data-shot="skills" aria-labelledby="skills-title">
-      <div className="copy">
+      <div className="copy copy--wide">
         <h2 className="title" id="skills-title">
           What I work with
         </h2>

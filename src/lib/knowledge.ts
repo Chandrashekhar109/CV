@@ -20,7 +20,7 @@ export const knowledge: Entry[] = [
     answer:
       "Chandrashekhar built an enterprise RAG knowledge assistant over PDFs and policy documents. It uses hybrid BM25 + embedding search in Qdrant, cross-encoder reranking and source-cited answers. RAGAS evaluation guided chunking and prompt changes that cut hallucinations by 30%. It ships as a containerised FastAPI service on GCP Cloud Run with streaming, caching and token-cost logging.",
     sources: [
-      { label: "RAG case study", href: "#work" },
+      { label: "RAG case study", href: "#rag" },
       { label: "Skills", href: "#skills" },
     ],
   },
@@ -30,7 +30,7 @@ export const knowledge: Entry[] = [
     answer:
       "Chandrashekhar designed a supervisor–worker multi-agent system in LangGraph. It reads purchase orders and invoices, validates them against a database through MCP tools and drafts follow-up emails. Every outbound message passes a human approval step, with bounded retries, guardrails on tool arguments and full LangSmith tracing for debugging and cost control.",
     sources: [
-      { label: "Multi-agent case study", href: "#work" },
+      { label: "Multi-agent case study", href: "#agents" },
       { label: "Skills", href: "#skills" },
     ],
   },
@@ -53,14 +53,14 @@ export const knowledge: Entry[] = [
     keywords: ["fine-tun", "finetun", "fine tun", "lora", "qlora", "peft", "vllm", "open-source", "open source", "hugging face", "llama", "train"],
     answer:
       "Chandrashekhar fine-tuned an open 7–8B model with QLoRA for structured information extraction, tracked runs in MLflow and benchmarked it against the base model and a GPT-class API on accuracy, latency and cost. The model is served with vLLM behind a REST endpoint.",
-    sources: [{ label: "Fine-tuning case study", href: "#work" }],
+    sources: [{ label: "Fine-tuning case study", href: "#finetune" }],
   },
   {
     id: "mlops",
     keywords: ["mlops", "forecast", "xgboost", "mlflow", "pipeline", "drift", "ci/cd", "cicd", "github actions", "machine learning", "ml "],
     answer:
       "Chandrashekhar built a demand-forecasting pipeline: XGBoost with seasonality and promotion features, evaluated with MAPE and RMSE against a seasonal-naive baseline on a time-based holdout. Training, the MLflow model registry, CI/CD deployment with GitHub Actions and Docker, and data-drift monitoring are all automated.",
-    sources: [{ label: "MLOps case study", href: "#work" }],
+    sources: [{ label: "MLOps case study", href: "#mlops" }],
   },
   {
     id: "experience",

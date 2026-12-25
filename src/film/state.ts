@@ -5,6 +5,10 @@ export const MOTION_EVENT = "motion-change";
 export const film = {
   /** Skill pillar to light, 0–5. */
   skill: 0,
+  /** How many times a visitor has worked each project scene. The sets read this every frame. */
+  step: { rag: 0, agents: 0, finetune: 0, mlops: 0 } as Record<string, number>,
+  /** Lens shift of the current frame: positive when the words are on the left. */
+  side: 0,
   poke: () => {},
 };
 

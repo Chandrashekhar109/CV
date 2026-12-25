@@ -138,13 +138,24 @@ html.light {
       color 0.2s,
       border-color 0.2s;
   }
-  .btn:hover,
   .btn--fill {
     background: var(--ink);
     color: var(--base);
   }
-  .btn--fill:hover {
-    background: var(--warm);
+  /* Touch screens keep :hover after a tap, so only real pointers get it. */
+  @media (hover: hover) {
+    .btn:hover:enabled,
+    a.btn:hover {
+      background: var(--ink);
+      color: var(--base);
+    }
+    .btn--fill:hover:enabled,
+    a.btn--fill:hover {
+      background: var(--warm);
+      border-color: var(--warm);
+    }
+  }
+  .btn:active {
     border-color: var(--warm);
   }
   .btn:disabled {
@@ -247,6 +258,12 @@ html.light {
     line-height: 1.3;
     text-wrap: pretty;
   }
+  .hero__now {
+    margin-top: 0.6rem;
+    text-wrap: balance;
+    font-size: 1rem;
+    color: var(--soft);
+  }
   .hero__side {
     display: grid;
     justify-items: end;
@@ -344,6 +361,31 @@ html.light {
       transparent
     );
     pointer-events: none;
+  }
+  .copy--deep::before {
+    --k: 1.2;
+    inset: -45% -62%;
+  }
+  .copy--wide {
+    max-width: 38rem;
+  }
+  .index {
+    border-top: 1px solid var(--line);
+  }
+  .index a {
+    display: block;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+  .index a:hover {
+    color: var(--warm);
+    border-color: var(--warm);
+  }
+  /* Room for two lines, so the buttons don't jump when the note changes. */
+  .scene-note--live {
+    min-height: 3em;
   }
   .copy .btns {
     margin-top: 0.75rem;
@@ -763,7 +805,15 @@ html.light {
       align-items: flex-end;
       padding-bottom: clamp(2rem, 8svh, 5rem);
     }
+    .shot {
+      min-height: 112svh;
+    }
+    .shot--right,
+    .shot--hold.shot--right .shot__pin {
+      justify-content: flex-start;
+    }
     .shot--hold {
+      min-height: 210svh;
       padding-bottom: 0;
     }
     .shot--center {
@@ -775,7 +825,12 @@ html.light {
     }
     .copy::before {
       inset: -26% -20% -40%;
-      background: linear-gradient(transparent, color-mix(in srgb, var(--base) 88%, transparent) 21%);
+      background: linear-gradient(
+        transparent,
+        color-mix(in srgb, var(--base) 88%, transparent) 21%,
+        color-mix(in srgb, var(--base) 88%, transparent) 78%,
+        transparent
+      );
     }
   }
   @media (max-width: 720px) {

@@ -56,6 +56,7 @@ src/
 ```
 
 - **Edit text** in `src/lib/content.ts` and `src/lib/site.ts`. Opening and About copy is in `components/sections/Hero.tsx` and `About.tsx`.
+- **Change the scene buttons**: each project has a button (search, approve, swap adapters, retrain). Its wording lives in `scene` in `src/components/sections/Projects.tsx`; the 3D set reacts through `film.step` in `src/film/state.ts`.
 - **Link a section to a shot** with `data-shot="name"`; the name must exist in `shots.ts`.
 - **Themes:** Night (default) and Day, saved per visitor.
 - **Motion:** if a device has animations turned off, the film shows still shots and offers a "Play motion" button.

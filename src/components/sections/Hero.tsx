@@ -5,9 +5,14 @@ export function Hero() {
   return (
     <section className="hero" id="top" data-shot="hero" aria-labelledby="hero-title">
       <div className="hero__row">
-        <p className="hero__line">
-          Generative AI engineer. I build LLM agents, RAG systems and document intelligence that hold up in production.
-        </p>
+        <div className="hero__line">
+          <p>
+            Generative AI engineer. I build LLM agents, RAG systems and document intelligence that hold up in production.
+          </p>
+          <p className="hero__now">
+            Now AI Engineer at Vinayaka Services. {site.location}.
+          </p>
+        </div>
         <div className="hero__side">
           <div className="btns">
             <a className="btn btn--fill" href="#work">
